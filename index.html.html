@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lexington Vale — Whimsical Law Village RPG & Notion Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-parchment: #FAF4E8;
+      --bg-card: #FFFDF8;
+      --bg-wood: #F2E6D2;
+      --ink-slate: #3B332B;
+      --ink-muted: #766758;
+      --sage-green: #6B9E78;
+      --terracotta: #D97A54;
+      --honey-gold: #E8B04B;
+      --sky-day-top: #BCE3FA;
+      --sky-day-bot: #FEF3C7;
+      --meadow-bg: #C5E1A5;
+    }
+
+    body.twilight-mode {
+      --bg-parchment: #211E2B;
+      --bg-card: #2B2738;
+      --bg-wood: #363147;
+      --ink-slate: #F5EFE6;
+      --ink-muted: #BEB3C9;
+      --sky-day-top: #1E1B4B;
+      --sky-day-bot: #4C1D95;
+      --meadow-bg: #2D4A3E;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: var(--ink-slate);
+      font-family: 'Inter', sans-serif;
+      background-image: radial-gradient(var(--ink-slate) 0.55px, transparent 0.55px);
+      background-size: 22px 22px;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .page-veil {
+      background-color: var(--bg-parchment);
+      opacity: 0.95;
+      min-height: 100vh;
+    }
+
+    .font-storybook {
+      font-family: 'Fraunces', serif;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', cursive;
+      line-height: 1.45;
+    }
+
+    /* Cozy Storybook Wooden & Parchment Cards */
+    .story-card {
+      background-color: var(--bg-card);
+      border: 3px solid var(--ink-slate);
+      box-shadow: 4px 5px 0px var(--ink-slate);
+      border-radius: 16px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .story-pill {
+      background-color: var(--bg-wood);
+      border: 2px solid var(--ink-slate);
+      border-radius: 12px;
+    }
+
+    .story-btn {
+      border: 2.5px solid var(--ink-slate);
+      box-shadow: 3px 3px 0px var(--ink-slate);
+      border-radius: 12px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .story-btn:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 5px 0px var(--ink-slate);
+      filter: brightness(1.03);
+    }
+
+    .story-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-slate);
+    }
+
+    /* Cozy Progress Meter */
+    .cozy-meter-track {
+      background-color: var(--bg-wood);
+      border: 2px solid var(--ink-slate);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cozy-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.25) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.25) 50%,
+        rgba(255, 255, 255, 0.25) 75%,
+        transparent 75%,
+        transparent
+      );
+      background-size: 16px 16px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--bg-wood);
+      height: 10px;
+      border: 2px solid var(--ink-slate);
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #E8B04B;
+      border: 2.5px solid var(--ink-slate);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Interactive Village Map Animations */
+    @keyframes driftCloud {
+      0% { transform: translateX(-12%); }
+      100% { transform: translateX(112%); }
+    }
+    .cloud-drift-slow { animation: driftCloud 48s linear infinite; }
+    .cloud-drift-fast { animation: driftCloud 32s linear infinite; }
+
+    @keyframes chimneySmoke {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.75; }
+      100% { transform: translateY(-22px) scale(1.5); opacity: 0; }
+    }
+    .smoke-puff { animation: chimneySmoke 2.8s ease-out infinite; }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .bob-gentle { animation: gentleBob 2.6s ease-in-out infinite; }
+
+    @keyframes villagerStroll {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(18px); }
+    }
+    .villager-walk { animation: villagerStroll 5s ease-in-out infinite; }
+
+    @keyframes fireflyGlow {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .firefly { animation: fireflyGlow 2.4s ease-in-out infinite; }
+
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.35; transform: translateX(0px); }
+      50% { opacity: 0.9; transform: translateX(8px); }
+    }
+    .water-shimmer { animation: waterShimmer 3.2s ease-in-out infinite; }
+
+    @keyframes fountainSparkle {
+      0%, 100% { transform: translateY(0px) scale(0.85); opacity: 0.5; }
+      50% { transform: translateY(-6px) scale(1.15); opacity: 1; }
+    }
+    .fountain-drop { animation: fountainSparkle 1.8s ease-in-out infinite; }
+
+    /* STABLE SVG HITBOXES: Outer <g class="building-node"> NEVER moves or scales! */
+    .building-node {
+      cursor: pointer;
+    }
+    .building-node .building-art {
+      pointer-events: none;
+      transition: filter 0.22s ease;
+    }
+    .building-node:hover .building-art {
+      filter: drop-shadow(0 6px 10px rgba(59, 51, 43, 0.34)) brightness(1.04);
+    }
+    .building-node.is-selected .selection-ring {
+      opacity: 1;
+    }
+    .building-node .selection-ring {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .floating-petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-veil pb-16">
+    <!-- Top Storybook Wooden Signpost Header -->
+    <header class="border-b-4 border-[var(--ink-slate)] bg-[#F2E6D2] dark:bg-[#2B2738] py-3.5 px-4 sm:px-6 sticky top-0 z-40 shadow-sm">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl border-2 border-[var(--ink-slate)] bg-[#E8B04B] flex items-center justify-center text-2xl shadow-[2px_2px_0px_var(--ink-slate)]">
+            🏡
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="villageTitle" contenteditable="true" onblur="saveCustomText()"
+                  class="font-storybook text-xl sm:text-2xl font-bold tracking-tight outline-none focus:underline decoration-[#D97A54]">
+                Lexington Vale
+              </h1>
+              <span class="hidden sm:inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#6B9E78] text-white border border-[var(--ink-slate)]">
+                Durham Law 2026/27
+              </span>
+            </div>
+            <p class="text-xs text-[var(--ink-muted)]">
+              Mayor <span id="mayorName" contenteditable="true" onblur="saveCustomText()" class="font-semibold underline decoration-dotted cursor-text">Bheenee</span> • Tend your legal village by clearing essays &amp; exams
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="copyNotionVillageTemplate()" class="story-btn px-3.5 py-2 bg-[#FEF3C7] text-[#3B332B] text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>📋</span>
+            <span>Copy Notion Village Template</span>
+          </button>
+          <button onclick="toggleTwilight()" id="twilightBtn" class="story-btn px-3.5 py-2 bg-[#E0E7FF] text-[#3B332B] text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span id="twilightIcon">🏮</span>
+            <span id="twilightLabel">Lantern Dusk</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+      <!-- =================================================================== -->
+      <!-- 1. INTERACTIVE WHIMSICAL VILLAGE MAP CANVAS                         -->
+      <!-- =================================================================== -->
+      <section class="story-card overflow-hidden">
+        <!-- Map Top Bar -->
+        <div class="px-4 sm:px-6 py-3 border-b-2 border-[var(--ink-slate)] bg-[#F2E6D2]/80 dark:bg-[#363147] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🗺️</span>
+            <span class="font-storybook font-bold text-base sm:text-lg">Town Map of Lexington Vale</span>
+            <span class="text-xs text-[var(--ink-muted)] hidden md:inline">— Click any cottage, lighthouse, or market stall to tend &amp; filter!</span>
+          </div>
+          <div id="villagerChatter" class="px-3 py-1 rounded-full bg-[#FFFDF8] text-[#3B332B] border-2 border-[#3B332B] text-xs font-medium flex items-center gap-1.5 shadow-[2px_2px_0px_#3B332B]">
+            <span>🦊</span>
+            <span id="chatterText">Pip the Fox: "Welcome back, Mayor! The harbor boats are ready for EU Law!"</span>
+          </div>
+        </div>
+
+        <!-- Panoramic Illustrated SVG Village Town -->
+        <div class="relative w-full overflow-x-auto">
+          <div class="min-w-[820px] w-full aspect-[11/5] max-h-[470px] relative select-none"
+               style="background: linear-gradient(180deg, var(--sky-day-top) 0%, var(--sky-day-bot) 48%, var(--meadow-bg) 48%, #9CCC65 100%);">
+            
+            <!-- Drifting Fluffy Clouds -->
+            <div class="cloud-drift-slow absolute top-5 left-0 opacity-85 pointer-events-none">
+              <svg width="110" height="44" viewBox="0 0 110 44">
+                <path d="M22 36 H88 A14 14 0 0 0 84 9 A20 20 0 0 0 46 6 A16 16 0 0 0 22 36 Z" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="cloud-drift-fast absolute top-11 left-1/3 opacity-75 pointer-events-none">
+              <svg width="85" height="36" viewBox="0 0 85 36">
+                <path d="M16 30 H68 A11 11 0 0 0 65 7 A15 15 0 0 0 36 5 A13 13 0 0 0 16 30 Z" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <!-- Main Scenic Town SVG (All 6 Buildings Statically Defined in SVG Namespace!) -->
+            <svg id="villageMapSvg" viewBox="0 0 1100 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+              <!-- Warm Golden Sun with Rays -->
+              <g transform="translate(945, 78)">
+                <circle cx="0" cy="0" r="34" fill="#FDE68A" opacity="0.5"/>
+                <circle cx="0" cy="0" r="24" fill="#FBBF24" stroke="#3B332B" stroke-width="2"/>
+                <g stroke="#FBBF24" stroke-width="3" stroke-linecap="round">
+                  <line x1="0" y1="-44" x2="0" y2="-36"/>
+                  <line x1="0" y1="36" x2="0" y2="44"/>
+                  <line x1="-44" y1="0" x2="-36" y2="0"/>
+                  <line x1="36" y1="0" x2="44" y2="0"/>
+                  <line x1="-31" y1="-31" x2="-25" y2="-25"/>
+                  <line x1="25" y1="25" x2="31" y2="31"/>
+                  <line x1="31" y1="-31" x2="25" y2="-25"/>
+                  <line x1="-25" y1="25" x2="-31" y2="31"/>
+                </g>
+              </g>
+
+              <!-- Distant Cathedral Spire on Horizon -->
+              <g transform="translate(615, 118)" opacity="0.85">
+                <rect x="8" y="24" width="34" height="28" fill="#E7E5E4" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="6,24 16,6 26,24" fill="#94A3B8" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="24,24 34,6 44,24" fill="#94A3B8" stroke="#3B332B" stroke-width="2"/>
+                <rect x="20" y="34" width="10" height="18" fill="#78716C"/>
+              </g>
+
+              <!-- Distant Rolling Pastel Hills -->
+              <path d="M0 215 Q190 145 390 205 T780 185 T1100 175 L1100 270 L0 270 Z" fill="#9CCC65" stroke="#3B332B" stroke-width="2"/>
+              <path d="M0 245 Q270 190 560 235 T1100 215 L1100 520 L0 520 Z" fill="#C5E1A5" stroke="#3B332B" stroke-width="2"/>
+
+              <!-- River & Harbor on Left with Sandy Shore & Wooden Pier -->
+              <path d="M0 210 Q165 225 225 320 T340 520 L0 520 Z" fill="#7DD3FC" stroke="#3B332B" stroke-width="2.5"/>
+              <path d="M0 210 Q165 225 225 320 T340 520" fill="none" stroke="#FDE68A" stroke-width="6"/>
+              <!-- Harbor Pier -->
+              <g transform="translate(175, 250)">
+                <rect x="0" y="0" width="52" height="14" rx="2" fill="#A16207" stroke="#3B332B" stroke-width="2"/>
+                <line x1="12" y1="0" x2="12" y2="14" stroke="#3B332B" stroke-width="1.5"/>
+                <line x1="26" y1="0" x2="26" y2="14" stroke="#3B332B" stroke-width="1.5"/>
+                <line x1="40" y1="0" x2="40" y2="14" stroke="#3B332B" stroke-width="1.5"/>
+                <rect x="4" y="-6" width="5" height="24" fill="#78350F" stroke="#3B332B" stroke-width="1.5"/>
+                <rect x="43" y="-6" width="5" height="24" fill="#78350F" stroke="#3B332B" stroke-width="1.5"/>
+              </g>
+              <!-- Water Ripples & Lily Pads -->
+              <path d="M35 285 Q60 280 85 285 M45 365 Q75 360 105 365 M145 450 Q180 444 215 450" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="145" cy="395" rx="12" ry="6" fill="#4ADE80" stroke="#3B332B" stroke-width="1.5"/>
+              <circle cx="145" cy="393" r="3" fill="#F472B6"/>
+              <ellipse cx="170" cy="408" rx="10" ry="5" fill="#4ADE80" stroke="#3B332B" stroke-width="1.5"/>
+
+              <!-- Winding Cobblestone Paths & Central Fountain Plaza -->
+              <path d="M165 385 Q340 365 555 365 T920 335" stroke="#E7D8C1" stroke-width="26" stroke-linecap="round" fill="none"/>
+              <path d="M165 385 Q340 365 555 365 T920 335" stroke="#3B332B" stroke-width="2" stroke-dasharray="6 9" stroke-linecap="round" fill="none" opacity="0.35"/>
+              <path d="M555 365 L555 215 M325 368 L305 245 M455 365 L445 345 M770 350 L765 395" stroke="#E7D8C1" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+              <!-- Central Stone Fountain Plaza -->
+              <g transform="translate(555, 365)">
+                <ellipse cx="0" cy="0" rx="88" ry="38" fill="#E7D8C1" stroke="#3B332B" stroke-width="2.5"/>
+                <ellipse cx="0" cy="0" rx="74" ry="30" fill="none" stroke="#3B332B" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.45"/>
+                <!-- Fountain Basin -->
+                <ellipse cx="0" cy="0" rx="28" ry="13" fill="#7DD3FC" stroke="#3B332B" stroke-width="2.5"/>
+                <rect x="-5" y="-14" width="10" height="14" fill="#D6D3D1" stroke="#3B332B" stroke-width="2"/>
+                <ellipse cx="0" cy="-14" rx="12" ry="5" fill="#BAE6FD" stroke="#3B332B" stroke-width="2"/>
+                <!-- Glowing Streetlamps -->
+                <g transform="translate(-72, -32)">
+                  <line x1="0" y1="0" x2="0" y2="26" stroke="#3B332B" stroke-width="3"/>
+                  <polygon points="-5,0 5,0 3,-8 -3,-8" fill="#FDE047" stroke="#3B332B" stroke-width="1.8"/>
+                </g>
+                <g transform="translate(72, -32)">
+                  <line x1="0" y1="0" x2="0" y2="26" stroke="#3B332B" stroke-width="3"/>
+                  <polygon points="-5,0 5,0 3,-8 -3,-8" fill="#FDE047" stroke="#3B332B" stroke-width="1.8"/>
+                </g>
+                <!-- Wooden Park Bench -->
+                <g transform="translate(36, 14)">
+                  <rect x="0" y="0" width="24" height="8" rx="2" fill="#B45309" stroke="#3B332B" stroke-width="1.8"/>
+                  <line x1="4" y1="8" x2="4" y2="14" stroke="#3B332B" stroke-width="2"/>
+                  <line x1="20" y1="8" x2="20" y2="14" stroke="#3B332B" stroke-width="2"/>
+                </g>
+                <!-- Directional Signpost -->
+                <g transform="translate(-105, -14)">
+                  <line x1="0" y1="-6" x2="0" y2="22" stroke="#3B332B" stroke-width="3"/>
+                  <polygon points="-14,-4 10,-4 15,2 10,8 -14,8" fill="#FDE68A" stroke="#3B332B" stroke-width="1.8"/>
+                </g>
+              </g>
+
+              <!-- Arched Wooden Bridge with Flowerboxes -->
+              <g transform="translate(215, 368)">
+                <path d="M0 18 Q32 -6 64 18 L64 28 Q32 6 0 28 Z" fill="#D97A54" stroke="#3B332B" stroke-width="2.5"/>
+                <line x1="16" y1="5" x2="16" y2="18" stroke="#3B332B" stroke-width="2"/>
+                <line x1="32" y1="1" x2="32" y2="14" stroke="#3B332B" stroke-width="2"/>
+                <line x1="48" y1="5" x2="48" y2="18" stroke="#3B332B" stroke-width="2"/>
+                <circle cx="24" cy="2" r="3.5" fill="#F43F5E"/>
+                <circle cx="32" cy="0" r="3.5" fill="#FBBF24"/>
+                <circle cx="40" cy="2" r="3.5" fill="#A855F7"/>
+              </g>
+
+              <!-- Herb & Pumpkin Garden Patch -->
+              <g transform="translate(645, 435)">
+                <rect x="0" y="0" width="68" height="32" rx="6" fill="#92400E" stroke="#3B332B" stroke-width="2"/>
+                <circle cx="15" cy="16" r="6" fill="#F97316" stroke="#3B332B" stroke-width="1.5"/>
+                <circle cx="34" cy="16" r="6" fill="#F97316" stroke="#3B332B" stroke-width="1.5"/>
+                <circle cx="53" cy="14" r="5" fill="#4ADE80" stroke="#3B332B" stroke-width="1.5"/>
+                <circle cx="53" cy="22" r="5" fill="#4ADE80" stroke="#3B332B" stroke-width="1.5"/>
+              </g>
+
+              <!-- Decorative Pine & Cherry Blossom Trees -->
+              <g transform="translate(425, 165)">
+                <rect x="14" y="34" width="8" height="16" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="18,4 2,26 34,26" fill="#15803D" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="18,14 0,38 36,38" fill="#16A34A" stroke="#3B332B" stroke-width="2"/>
+              </g>
+              <g transform="translate(735, 155)">
+                <rect x="14" y="34" width="8" height="16" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="18,4 2,26 34,26" fill="#15803D" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="18,14 0,38 36,38" fill="#16A34A" stroke="#3B332B" stroke-width="2"/>
+              </g>
+              <g transform="translate(380, 415)">
+                <rect x="15" y="28" width="8" height="18" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+                <circle cx="19" cy="18" r="18" fill="#F9A8D4" stroke="#3B332B" stroke-width="2.5"/>
+                <circle cx="11" cy="14" r="8" fill="#FBCFE8"/>
+              </g>
+              <g transform="translate(1015, 360)">
+                <rect x="15" y="28" width="8" height="18" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+                <circle cx="19" cy="18" r="18" fill="#6B9E78" stroke="#3B332B" stroke-width="2.5"/>
+              </g>
+
+              <!-- =========================================================== -->
+              <!-- ALL 6 INTERACTIVE MODULE BUILDINGS (STATICALLY RENDERED)    -->
+              <!-- =========================================================== -->
+
+              <!-- 1. LAW2011: Land Law — Greenacre Manor & Orchard (x=145, y=325) -->
+              <g class="building-node" data-code="LAW2011" transform="translate(80, 265)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2011" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2011" points="50,2 66,9 50,16" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <rect x="68" y="18" width="10" height="18" fill="#D97A54" stroke="#3B332B" stroke-width="2"/>
+                  <circle id="smoke-LAW2011" cx="73" cy="10" r="4.5" fill="#FFFDF8" class="smoke-puff" opacity="0"/>
+                  <rect x="20" y="38" width="60" height="34" rx="4" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+                  <polygon points="14,40 50,15 86,40" fill="#6B9E78" stroke="#3B332B" stroke-width="2.5"/>
+                  <rect x="44" y="51" width="12" height="21" rx="2" fill="#8D6E63" stroke="#3B332B" stroke-width="2"/>
+                  <rect id="win1-LAW2011" x="27" y="47" width="11" height="11" rx="2" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <rect id="win2-LAW2011" x="62" y="47" width="11" height="11" rx="2" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <circle cx="91" cy="54" r="11" fill="#81C784" stroke="#3B332B" stroke-width="2"/>
+                  <rect x="89" y="63" width="4" height="9" fill="#795548"/>
+                  <g id="flowers-LAW2011" opacity="0">
+                    <circle cx="28" cy="60" r="3" fill="#F43F5E"/>
+                    <circle cx="35" cy="60" r="3" fill="#FBBF24"/>
+                    <circle cx="65" cy="60" r="3" fill="#A855F7"/>
+                  </g>
+                </g>
+                <g transform="translate(5, 92)">
+                  <rect x="0" y="0" width="120" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2011" x="60" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">🏡 Land Law (0/3)</text>
+                </g>
+                <rect x="0" y="0" width="130" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- 2. LAW2081: EU Internal Market — Continental Harbor Lighthouse (x=290, y=185) -->
+              <g class="building-node" data-code="LAW2081" transform="translate(225, 130)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2081" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2081" points="50,0 66,6 50,12" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <polygon points="35,70 42,22 58,22 65,70" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+                  <polygon points="38,50 62,50 63,59 37,59" fill="#D97A54" stroke="#3B332B" stroke-width="1.5"/>
+                  <polygon points="40,32 60,32 61,40 39,40" fill="#D97A54" stroke="#3B332B" stroke-width="1.5"/>
+                  <rect id="win1-LAW2081" x="41" y="13" width="18" height="10" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <polygon points="37,13 50,4 63,13" fill="#0284C7" stroke="#3B332B" stroke-width="2"/>
+                  <!-- Little Harbor Sailboat -->
+                  <path d="M6 67 Q18 75 30 67 Z" fill="#D97A54" stroke="#3B332B" stroke-width="2"/>
+                  <polygon points="18,51 18,66 28,66" fill="#FEF3C7" stroke="#3B332B" stroke-width="1.5"/>
+                  <g id="flowers-LAW2081" opacity="0">
+                    <circle cx="72" cy="68" r="3.5" fill="#F43F5E"/>
+                    <circle cx="80" cy="68" r="3.5" fill="#FBBF24"/>
+                  </g>
+                </g>
+                <g transform="translate(-5, 92)">
+                  <rect x="0" y="0" width="140" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2081" x="70" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">⛵ EU Market (0/3)</text>
+                </g>
+                <rect x="-5" y="0" width="140" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- 3. LAW2221: Criminal Law — Briarwood Watchtower (x=555, y=145) -->
+              <g class="building-node" data-code="LAW2221" transform="translate(490, 95)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2221" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2221" points="50,0 66,6 50,12" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <rect x="32" y="24" width="36" height="48" rx="3" fill="#E7E5E4" stroke="#3B332B" stroke-width="2.5"/>
+                  <polygon points="27,26 50,7 73,26" fill="#BE123C" stroke="#3B332B" stroke-width="2.5"/>
+                  <circle id="win1-LAW2221" cx="50" cy="39" r="8" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <rect x="44" y="55" width="12" height="17" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+                  <rect x="18" y="48" width="15" height="24" fill="#D6D3D1" stroke="#3B332B" stroke-width="2"/>
+                  <g id="flowers-LAW2221" opacity="0">
+                    <circle cx="74" cy="69" r="3.5" fill="#F43F5E"/>
+                    <circle cx="82" cy="69" r="3.5" fill="#FBBF24"/>
+                  </g>
+                </g>
+                <g transform="translate(-2, 92)">
+                  <rect x="0" y="0" width="134" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2221" x="67" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">🕯️ Criminal Law (0/2)</text>
+                </g>
+                <rect x="-2" y="0" width="134" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- 4. LAW2211: Trusts Law — Willow Creek Lantern Treasury (x=435, y=315) -->
+              <g class="building-node" data-code="LAW2211" transform="translate(370, 260)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2211" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2211" points="50,2 66,8 50,14" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <rect x="22" y="38" width="56" height="34" rx="4" fill="#F3E8FF" stroke="#3B332B" stroke-width="2.5"/>
+                  <path d="M16 40 Q50 11 84 40 Z" fill="#7E22CE" stroke="#3B332B" stroke-width="2.5"/>
+                  <circle id="win1-LAW2211" cx="50" cy="29" r="5.5" fill="#FED7AA" stroke="#3B332B" stroke-width="1.8"/>
+                  <rect x="44" y="51" width="12" height="21" rx="6" fill="#E8B04B" stroke="#3B332B" stroke-width="2"/>
+                  <circle id="win2-LAW2211" cx="21" cy="47" r="4" fill="#FED7AA" stroke="#3B332B" stroke-width="1.5"/>
+                  <circle cx="79" cy="47" r="4" fill="#FDE047" stroke="#3B332B" stroke-width="1.5"/>
+                  <g id="flowers-LAW2211" opacity="0">
+                    <circle cx="28" cy="70" r="3.5" fill="#A855F7"/>
+                    <circle cx="72" cy="70" r="3.5" fill="#FBBF24"/>
+                  </g>
+                </g>
+                <g transform="translate(2, 92)">
+                  <rect x="0" y="0" width="126" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2211" x="63" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">🏮 Trusts Law (0/3)</text>
+                </g>
+                <rect x="0" y="0" width="130" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- 5. LAW2241: Commercial Law — Starlight Bazaar & Tea Market (x=880, y=240) -->
+              <g class="building-node" data-code="LAW2241" transform="translate(815, 185)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2241" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2241" points="50,2 66,8 50,14" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <rect x="18" y="36" width="64" height="36" rx="3" fill="#FFFBEB" stroke="#3B332B" stroke-width="2.5"/>
+                  <path d="M12 36 L21 21 L79 21 L88 36 Z" fill="#D97A54" stroke="#3B332B" stroke-width="2.5"/>
+                  <path d="M29 21 L26 36 M43 21 L42 36 M57 21 L58 36 M71 21 L74 36" stroke="#FFFDF8" stroke-width="3"/>
+                  <rect id="win1-LAW2241" x="26" y="46" width="20" height="15" rx="2" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <rect x="54" y="49" width="15" height="23" fill="#92400E" stroke="#3B332B" stroke-width="2"/>
+                  <!-- Wooden Market Crates -->
+                  <rect x="84" y="60" width="11" height="11" fill="#D97706" stroke="#3B332B" stroke-width="1.5"/>
+                  <g id="flowers-LAW2241" opacity="0">
+                    <circle cx="14" cy="70" r="3.5" fill="#F43F5E"/>
+                    <circle cx="22" cy="70" r="3.5" fill="#FBBF24"/>
+                  </g>
+                </g>
+                <g transform="translate(-5, 92)">
+                  <rect x="0" y="0" width="140" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2241" x="70" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">🎪 Commercial (0/3)</text>
+                </g>
+                <rect x="-5" y="0" width="140" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- 6. LAW2321: Financial Law — The Golden Acorn Mint & Post (x=755, y=365) -->
+              <g class="building-node" data-code="LAW2321" transform="translate(690, 315)" style="cursor: pointer;">
+                <ellipse cx="65" cy="88" rx="52" ry="13" fill="#3B332B" opacity="0.18"/>
+                <ellipse id="ring-LAW2321" cx="65" cy="88" rx="58" ry="16" fill="none" stroke="#E8B04B" stroke-width="3.5" stroke-dasharray="6 4" opacity="0"/>
+                <g transform="translate(15, 6)">
+                  <polygon id="banner-LAW2321" points="50,2 66,8 50,14" fill="#E8B04B" stroke="#3B332B" stroke-width="1.8" opacity="0"/>
+                  <rect x="22" y="36" width="56" height="36" rx="3" fill="#CCFBF1" stroke="#3B332B" stroke-width="2.5"/>
+                  <polygon points="16,38 50,13 84,38" fill="#0F766E" stroke="#3B332B" stroke-width="2.5"/>
+                  <circle cx="50" cy="27" r="7.5" fill="#FFFDF8" stroke="#3B332B" stroke-width="2"/>
+                  <polyline points="50,23 50,27 53,27" fill="none" stroke="#3B332B" stroke-width="1.5"/>
+                  <rect x="44" y="51" width="12" height="21" fill="#E8B04B" stroke="#3B332B" stroke-width="2"/>
+                  <rect id="win1-LAW2321" x="28" y="46" width="11" height="11" rx="2" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <rect id="win2-LAW2321" x="61" y="46" width="11" height="11" rx="2" fill="#FED7AA" stroke="#3B332B" stroke-width="2"/>
+                  <g id="flowers-LAW2321" opacity="0">
+                    <circle cx="24" cy="70" r="3.5" fill="#FBBF24"/>
+                    <circle cx="76" cy="70" r="3.5" fill="#10B981"/>
+                  </g>
+                </g>
+                <g transform="translate(-2, 92)">
+                  <rect x="0" y="0" width="134" height="23" rx="8" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.2"/>
+                  <text id="label-LAW2321" x="67" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B332B">🦉 Financial Law (0/2)</text>
+                </g>
+                <rect x="-2" y="0" width="134" height="120" fill="transparent" style="pointer-events: all;"/>
+              </g>
+
+              <!-- Cute Walking Villager (Pip the Fox near Fountain) -->
+              <g class="villager-walk" transform="translate(520, 385)" style="pointer-events: none;">
+                <circle cx="12" cy="14" r="9" fill="#EA580C" stroke="#3B332B" stroke-width="2"/>
+                <polygon points="5,8 8,0 11,7" fill="#EA580C" stroke="#3B332B" stroke-width="1.8"/>
+                <polygon points="13,7 16,0 19,8" fill="#EA580C" stroke="#3B332B" stroke-width="1.8"/>
+                <circle cx="9" cy="13" r="1.4" fill="#3B332B"/>
+                <circle cx="15" cy="13" r="1.4" fill="#3B332B"/>
+                <ellipse cx="12" cy="17" rx="4" ry="2.5" fill="#FFFDF8"/>
+              </g>
+
+              <!-- Glowing Evening Fireflies -->
+              <g id="firefliesLayer" style="pointer-events: none;">
+                <circle cx="160" cy="210" r="3.5" fill="#FDE047" class="firefly"/>
+                <circle cx="380" cy="180" r="4" fill="#FDE047" class="firefly" style="animation-delay: 0.7s"/>
+                <circle cx="640" cy="230" r="3.5" fill="#FDE047" class="firefly" style="animation-delay: 1.3s"/>
+                <circle cx="880" cy="175" r="4" fill="#FDE047" class="firefly" style="animation-delay: 1.9s"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Selected Building Spotlight Drawer (Opens when clicking a building on map or card) -->
+        <div id="buildingSpotlight" class="px-4 sm:px-6 py-3.5 border-t-2 border-[var(--ink-slate)] bg-[#FFFDF8] dark:bg-[#2B2738] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 2. TOWN PROSPERITY METERS + COZY CARE ACTIONS BAR                   -->
+      <!-- =================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Town Prosperity & Cozy Stats (7 cols) -->
+        <section class="lg:col-span-7 story-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[var(--ink-slate)]/40">
+              <div class="flex items-center gap-2.5">
+                <span id="townRankBadge" class="font-pixel text-[10px] sm:text-xs px-3 py-1.5 rounded-xl bg-[#E8B04B] text-[#3B332B] border-2 border-[#3B332B]">
+                  TOWN LV. 1
+                </span>
+                <div>
+                  <h2 id="townTitleDisplay" class="font-storybook font-bold text-lg sm:text-xl">Sleepy Meadow Hamlet</h2>
+                  <p class="text-xs text-[var(--ink-muted)]">Complete coursework to upgrade cottages into Grand Landmarks!</p>
+                </div>
+              </div>
+
+              <!-- Currencies: Acorns & Starlight -->
+              <div class="flex items-center gap-2">
+                <div class="story-pill px-3 py-1.5 flex items-center gap-1.5 bg-[#FEF3C7] text-[#3B332B]">
+                  <span>🌰</span>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase leading-none">Acorns</div>
+                    <div class="font-bold text-sm" id="acornCount">120</div>
+                  </div>
+                </div>
+                <div class="story-pill px-3 py-1.5 flex items-center gap-1.5 bg-[#E0E7FF] text-[#3B332B]">
+                  <span>✨</span>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase leading-none">Starlight</div>
+                    <div class="font-bold text-sm" id="starlightCount">45</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Cozy Village Meters -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+              <div class="sm:col-span-3">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>🌻 TOWN PROSPERITY XP</span>
+                  <span><span id="xpVal">0</span> / 350 XP to next Town Tier</span>
+                </div>
+                <div class="cozy-meter-track">
+                  <div id="xpFill" class="cozy-meter-fill bg-[#E8B04B]" style="width: 12%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>🕯️ HEARTH WARMTH</span>
+                  <span id="warmthText">85%</span>
+                </div>
+                <div class="cozy-meter-track h-3.5">
+                  <div id="warmthFill" class="cozy-meter-fill bg-[#D97A54]" style="width: 85%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>🌷 BLOOMING GARDENS</span>
+                  <span id="bloomText">0 / 16</span>
+                </div>
+                <div class="cozy-meter-track h-3.5">
+                  <div id="bloomFill" class="cozy-meter-fill bg-[#6B9E78]" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>🦉 OWL POST STREAK</span>
+                  <span><span id="streakVal">1</span> Days</span>
+                </div>
+                <div class="cozy-meter-track h-3.5">
+                  <div id="streakFill" class="cozy-meter-fill bg-[#818CF8]" style="width: 20%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cozy Care Actions Bar -->
+          <div class="mt-5 pt-4 border-t-2 border-dashed border-[var(--ink-slate)]/40">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">☕ Cozy Village Care Actions (Interactive Boosts)</span>
+              <span class="text-[11px] text-[var(--ink-muted)]">Click to pamper your villagers!</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="doCareAction('tea')" class="story-btn p-2.5 bg-[#FEF3C7] text-[#3B332B] text-left">
+                <div class="text-lg">🍵</div>
+                <div class="font-bold text-xs mt-0.5">Brew Chamomile</div>
+                <div class="text-[10px] opacity-80">+5% Warmth • +15 XP</div>
+              </button>
+              <button onclick="doCareAction('sweep')" class="story-btn p-2.5 bg-[#DCFCE7] text-[#3B332B] text-left">
+                <div class="text-lg">🧹</div>
+                <div class="font-bold text-xs mt-0.5">Sweep Cobbles</div>
+                <div class="text-[10px] opacity-80">+10 Acorns • +15 XP</div>
+              </button>
+              <button onclick="doCareAction('lanterns')" class="story-btn p-2.5 bg-[#FFEDD5] text-[#3B332B] text-left">
+                <div class="text-lg">🏮</div>
+                <div class="font-bold text-xs mt-0.5">Light Lanterns</div>
+                <div class="text-[10px] opacity-80">+5 Starlight • +20 XP</div>
+              </button>
+              <button onclick="doCareAction('festival')" class="story-btn p-2.5 bg-[#FCE7F3] text-[#3B332B] text-left">
+                <div class="text-lg">🎪</div>
+                <div class="font-bold text-xs mt-0.5">Study Festival</div>
+                <div class="text-[10px] opacity-80">Petals + +30 XP!</div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Upcoming Owl Post Deadlines & Study Timer (5 cols) -->
+        <section class="lg:col-span-5 story-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-storybook font-bold text-lg flex items-center gap-2">
+                <span>🦉</span> Owl Post Deadlines
+              </h2>
+              <!-- Mini Tea-Break Study Timer -->
+              <div class="story-pill px-2.5 py-1 flex items-center gap-2 bg-[#FFFDF8] text-[#3B332B]">
+                <span class="text-sm">⏳</span>
+                <span id="timerText" class="font-pixel text-[10px]">25:00</span>
+                <button onclick="toggleTimer()" id="timerBtn" class="px-2 py-0.5 rounded bg-[#6B9E78] text-white text-[11px] font-bold border border-[#3B332B]">Go</button>
+              </div>
+            </div>
+
+            <!-- Next Immediate Deadline Card -->
+            <div id="nextDeadlineBox" class="story-pill p-3.5 mb-3 bg-[#FEF3C7]/75 text-[#3B332B]">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Chronological Scroll of Key Dates -->
+            <div class="text-xs font-bold uppercase text-[var(--ink-muted)] mb-1.5">📅 2026/27 Village Almanac</div>
+            <div id="almanacList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-[var(--ink-slate)]/20 flex justify-between items-center text-xs text-[var(--ink-muted)]">
+            <span>Auto-saved in your browser 🌿</span>
+            <button onclick="resetVillage()" class="underline hover:text-[#D97A54]">Reset Village</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 3. THE 6 VILLAGE DISTRICTS (ILLUSTRATED BUILDING CARDS)             -->
+      <!-- =================================================================== -->
+      <section>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-storybook font-bold text-xl sm:text-2xl flex items-center gap-2">
+              <span>🏘️</span> Village Districts &amp; Legal Landmarks
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--ink-muted)]">Each building represents one of your 6 modules. Click a district to filter its chores or water its garden!</p>
+          </div>
+          <button onclick="selectDistrict('ALL')" id="showAllDistrictsBtn" class="hidden story-btn px-3 py-1.5 bg-[#E8B04B] text-[#3B332B] text-xs font-bold">
+            View Entire Village ✕
+          </button>
+        </div>
+
+        <div id="districtsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically with custom storybook building SVGs -->
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 4. VILLAGE QUEST & CHORES BOARD (ALL 16 ASSESSMENTS)                -->
+      <!-- =================================================================== -->
+      <section class="story-card p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-[var(--ink-slate)]">
+          <div>
+            <h2 class="font-storybook font-bold text-xl sm:text-2xl flex items-center gap-2">
+              <span>📜</span> Village Chores &amp; Coursework Ledger
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--ink-muted)] mt-0.5">All 16 assessments from your 2026/27 timetable — slide essay word counts or bloom completed tasks.</p>
+          </div>
+
+          <!-- Type Filter Pills -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setTypeFilter('ALL')" data-type="ALL" class="type-pill story-btn px-3 py-1.5 text-xs font-bold bg-[#E8B04B] text-[#3B332B]">All (16)</button>
+            <button onclick="setTypeFilter('Formative')" data-type="Formative" class="type-pill story-btn px-3 py-1.5 text-xs font-bold bg-[var(--bg-wood)]">Formatives (8)</button>
+            <button onclick="setTypeFilter('Summative')" data-type="Summative" class="type-pill story-btn px-3 py-1.5 text-xs font-bold bg-[var(--bg-wood)]">Summatives (2)</button>
+            <button onclick="setTypeFilter('Exam')" data-type="Exam" class="type-pill story-btn px-3 py-1.5 text-xs font-bold bg-[var(--bg-wood)]">Exams (6)</button>
+            <button onclick="setTypeFilter('Compulsory')" data-type="Compulsory" class="type-pill story-btn px-3 py-1.5 text-xs font-bold bg-[var(--bg-wood)]">Compulsory</button>
+          </div>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 my-4">
+          <input type="text" id="choreSearch" oninput="renderChores()" placeholder="Search by module, convenor (e.g., Johanna Jacques), or essay..."
+                 class="flex-1 px-3.5 py-2 text-sm story-pill outline-none focus:ring-2 focus:ring-[#E8B04B]">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase text-[var(--ink-muted)]">Order:</span>
+            <select id="choreSort" onchange="renderChores()" class="story-pill px-3 py-2 text-xs sm:text-sm font-semibold outline-none cursor-pointer">
+              <option value="date">Chronological Deadline</option>
+              <option value="module">By District / Module</option>
+              <option value="bloom">Seedlings First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chores List -->
+        <div id="choresContainer" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Cozy Toast Container -->
+    <div id="toastArea" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VILLAGE DISTRICTS (6 MODULES) & CUSTOM STORYBOOK BUILDING ARTWORK
+    // =========================================================================
+    const DISTRICTS = [
+      {
+        code: "LAW2011",
+        subject: "Land Law",
+        shortLabel: "Land Law",
+        buildingName: "Greenacre Manor & Orchard",
+        convenor: "Greg Allan",
+        emoji: "🏡",
+        tagBg: "bg-[#DCFCE7]",
+        accent: "#6B9E78",
+        mapX: 112,
+        mapY: 405,
+        splitNote: "100% Written Exam (3h) + 2 Formatives",
+        lore: "Half-timbered stone manor surrounded by apple orchards & herb beds."
+      },
+      {
+        code: "LAW2081",
+        subject: "EU Internal Market",
+        shortLabel: "EU Internal Market",
+        buildingName: "The Continental Harbor & Lighthouse",
+        convenor: "Barend van Leeuwen",
+        emoji: "⛵",
+        tagBg: "bg-[#E0F2FE]",
+        accent: "#0284C7",
+        mapX: 275,
+        mapY: 195,
+        splitNote: "33% Summative (3000w) • 67% Exam (3h)",
+        lore: "Striped stone lighthouse guiding trade sloops across the harbor."
+      },
+      {
+        code: "LAW2221",
+        subject: "Criminal Law",
+        shortLabel: "Criminal Law",
+        buildingName: "The Briarwood Watchtower",
+        convenor: "Demet Caltekin",
+        emoji: "🕯️",
+        tagBg: "bg-[#FFE4E6]",
+        accent: "#E11D48",
+        mapX: 555,
+        mapY: 185,
+        splitNote: "100% Written Exam (3h) + 1 Formative",
+        lore: "Tall stone lookout turret keeping warm lantern watch on the ridge."
+      },
+      {
+        code: "LAW2211",
+        subject: "Trusts Law",
+        shortLabel: "Trusts Law",
+        buildingName: "Willow Creek Lantern Treasury",
+        convenor: "Johanna Jacques",
+        emoji: "🏮",
+        tagBg: "bg-[#F3E8FF]",
+        accent: "#9333EA",
+        mapX: 555,
+        mapY: 445,
+        splitNote: "100% Written Exam (3h) + 2 Formatives",
+        lore: "Lantern-lit timber sanctuary & wishing well of equity."
+      },
+      {
+        code: "LAW2321",
+        subject: "Financial Law",
+        shortLabel: "Financial Law",
+        buildingName: "The Golden Acorn Mint & Post",
+        convenor: "Clara Martins-Pereira",
+        emoji: "🦉",
+        tagBg: "bg-[#CCFBF1]",
+        accent: "#0D9488",
+        mapX: 895,
+        mapY: 195,
+        splitNote: "100% Online Exam (2h) + 1 Opt. Formative",
+        lore: "Clocktower treasury & barn-owl parcel post office on East Hill."
+      },
+      {
+        code: "LAW2241",
+        subject: "Commercial Law",
+        shortLabel: "Commercial Law",
+        buildingName: "Starlight Bazaar & Tea Market",
+        convenor: "Rachel Avery",
+        emoji: "🎪",
+        tagBg: "bg-[#FEF3C7]",
+        accent: "#D97706",
+        mapX: 865,
+        mapY: 400,
+        splitNote: "20% Summative (1500w) • 80% Exam (2h)",
+        lore: "Terracotta awnings, outdoor tea tables & bustling book stalls."
+      }
+    ];
+
+    // Custom Storybook SVG Generator for each of the 6 buildings (scales with tier 1..3)
+    function getBuildingSVG(code, tier) {
+      const glow = tier >= 2 ? "#FDE047" : "#FED7AA";
+      const flowers = tier >= 2 ? `
+        <circle cx="14" cy="68" r="4" fill="#F43F5E" stroke="#3B332B" stroke-width="1.5"/>
+        <circle cx="24" cy="70" r="4" fill="#FBBF24" stroke="#3B332B" stroke-width="1.5"/>
+        <circle cx="76" cy="69" r="4" fill="#A855F7" stroke="#3B332B" stroke-width="1.5"/>
+      ` : "";
+      const grandBanner = tier === 3 ? `
+        <polygon points="50,2 64,8 50,14" fill="#E8B04B" stroke="#3B332B" stroke-width="1.5"/>
+        <line x1="50" y1="2" x2="50" y2="20" stroke="#3B332B" stroke-width="2"/>
+      ` : "";
+
+      switch (code) {
+        case "LAW2011": // Greenacre Manor & Orchard
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <rect x="68" y="18" width="9" height="18" fill="#D97A54" stroke="#3B332B" stroke-width="2"/>
+            <rect x="22" y="38" width="56" height="32" rx="3" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+            <polygon points="16,40 50,16 84,40" fill="#6B9E78" stroke="#3B332B" stroke-width="2.5"/>
+            <rect x="44" y="50" width="12" height="20" rx="2" fill="#8D6E63" stroke="#3B332B" stroke-width="2"/>
+            <rect x="29" y="47" width="10" height="10" rx="2" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <rect x="61" y="47" width="10" height="10" rx="2" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <circle cx="88" cy="54" r="10" fill="#81C784" stroke="#3B332B" stroke-width="2"/>
+            <rect x="86" y="62" width="4" height="8" fill="#795548"/>
+            ${flowers}
+          </svg>`;
+
+        case "LAW2081": // Continental Harbor & Lighthouse
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <polygon points="36,68 42,22 58,22 64,68" fill="#FFFDF8" stroke="#3B332B" stroke-width="2.5"/>
+            <polygon points="39,48 61,48 62,57 38,57" fill="#D97A54" stroke="#3B332B" stroke-width="1.5"/>
+            <polygon points="41,31 59,31 60,39 40,39" fill="#D97A54" stroke="#3B332B" stroke-width="1.5"/>
+            <rect x="41" y="14" width="18" height="9" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <polygon points="38,14 50,5 62,14" fill="#0284C7" stroke="#3B332B" stroke-width="2"/>
+            <!-- Cute Sailboat -->
+            <path d="M10 66 Q20 73 30 66 Z" fill="#D97A54" stroke="#3B332B" stroke-width="2"/>
+            <polygon points="20,52 20,65 29,65" fill="#FEF3C7" stroke="#3B332B" stroke-width="1.5"/>
+            ${flowers}
+          </svg>`;
+
+        case "LAW2211": // Willow Creek Lantern Treasury
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <rect x="24" y="38" width="52" height="32" rx="4" fill="#F3E8FF" stroke="#3B332B" stroke-width="2.5"/>
+            <path d="M18 40 Q50 12 82 40 Z" fill="#7E22CE" stroke="#3B332B" stroke-width="2.5"/>
+            <circle cx="50" cy="30" r="5" fill="${glow}" stroke="#3B332B" stroke-width="1.8"/>
+            <rect x="44" y="50" width="12" height="20" rx="6" fill="#E8B04B" stroke="#3B332B" stroke-width="2"/>
+            <!-- Hanging Lanterns -->
+            <circle cx="23" cy="46" r="3.5" fill="${glow}" stroke="#3B332B" stroke-width="1.5"/>
+            <circle cx="77" cy="46" r="3.5" fill="${glow}" stroke="#3B332B" stroke-width="1.5"/>
+            ${flowers}
+          </svg>`;
+
+        case "LAW2221": // Briarwood Watchtower
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <rect x="33" y="24" width="34" height="46" rx="2" fill="#E7E5E4" stroke="#3B332B" stroke-width="2.5"/>
+            <polygon points="28,26 50,8 72,26" fill="#BE123C" stroke="#3B332B" stroke-width="2.5"/>
+            <rect x="43" y="33" width="14" height="14" rx="7" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <rect x="45" y="54" width="10" height="16" fill="#78350F" stroke="#3B332B" stroke-width="2"/>
+            <rect x="20" y="48" width="14" height="22" fill="#D6D3D1" stroke="#3B332B" stroke-width="2"/>
+            ${flowers}
+          </svg>`;
+
+        case "LAW2241": // Starlight Bazaar & Tea Market
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <rect x="20" y="36" width="60" height="34" rx="3" fill="#FFFBEB" stroke="#3B332B" stroke-width="2.5"/>
+            <!-- Striped Awning -->
+            <path d="M14 36 L22 22 L78 22 L86 36 Z" fill="#D97A54" stroke="#3B332B" stroke-width="2.5"/>
+            <path d="M30 22 L27 36 M44 22 L43 36 M58 22 L59 36 M72 22 L75 36" stroke="#FFFDF8" stroke-width="3"/>
+            <rect x="28" y="46" width="18" height="14" rx="2" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <rect x="54" y="48" width="14" height="22" fill="#92400E" stroke="#3B332B" stroke-width="2"/>
+            ${flowers}
+          </svg>`;
+
+        case "LAW2321": // Golden Acorn Mint & Post Office
+        default:
+          return `<svg viewBox="0 0 100 80" class="w-full h-full">
+            ${grandBanner}
+            <rect x="24" y="36" width="52" height="34" rx="3" fill="#CCFBF1" stroke="#3B332B" stroke-width="2.5"/>
+            <polygon points="18,38 50,14 82,38" fill="#0F766E" stroke="#3B332B" stroke-width="2.5"/>
+            <!-- Clock Face -->
+            <circle cx="50" cy="28" r="7" fill="#FFFDF8" stroke="#3B332B" stroke-width="2"/>
+            <polyline points="50,24 50,28 53,28" fill="none" stroke="#3B332B" stroke-width="1.5"/>
+            <rect x="44" y="50" width="12" height="20" fill="#E8B04B" stroke="#3B332B" stroke-width="2"/>
+            <rect x="29" y="46" width="10" height="10" rx="2" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            <rect x="61" y="46" width="10" height="10" rx="2" fill="${glow}" stroke="#3B332B" stroke-width="2"/>
+            ${flowers}
+          </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 2. ALL 16 ASSESSMENTS FROM YOUR 2026/27 SCHEDULE
+    // =========================================================================
+    const CHORES = [
+      // LAW2081 - EU Internal Market
+      {
+        id: "eu-form",
+        moduleCode: "LAW2081",
+        type: "Formative",
+        requirement: "Compulsory",
+        component: "2000 word essay",
+        targetWords: 2000,
+        titleRelease: "n/a",
+        submissionDate: "04/12/2026",
+        sortDate: "2026-12-04",
+        feedbackDate: "08/01/2027",
+        xp: 120,
+        acorns: 45
+      },
+      {
+        id: "eu-sum",
+        moduleCode: "LAW2081",
+        type: "Summative",
+        requirement: "Compulsory",
+        component: "33% summative essay (3000 words)",
+        targetWords: 3000,
+        titleRelease: "27/01/2027",
+        submissionDate: "10/03/2027",
+        sortDate: "2027-03-10",
+        feedbackDate: "21/04/2027",
+        xp: 300,
+        acorns: 120
+      },
+      {
+        id: "eu-exam",
+        moduleCode: "LAW2081",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "67% written examination (3 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-15",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      },
+
+      // LAW2011 - Land Law
+      {
+        id: "land-form-1",
+        moduleCode: "LAW2011",
+        type: "Formative",
+        requirement: "Compulsory",
+        component: "Essay (no word length stated)",
+        targetWords: 1500,
+        titleRelease: "n/a",
+        submissionDate: "17/12/2026",
+        sortDate: "2026-12-17",
+        feedbackDate: "21/01/2027",
+        xp: 110,
+        acorns: 40
+      },
+      {
+        id: "land-form-2",
+        moduleCode: "LAW2011",
+        type: "Formative",
+        requirement: "Optional",
+        component: "In-class exercise (no word length stated)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "TBC",
+        sortDate: "2027-02-14",
+        feedbackDate: "TBC",
+        xp: 80,
+        acorns: 30
+      },
+      {
+        id: "land-exam",
+        moduleCode: "LAW2011",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "100% written examination (3 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-18",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      },
+
+      // LAW2241 - Commercial Law
+      {
+        id: "comm-form",
+        moduleCode: "LAW2241",
+        type: "Formative",
+        requirement: "Not specified",
+        component: "1500 word essay",
+        targetWords: 1500,
+        titleRelease: "n/a",
+        submissionDate: "06/01/2027",
+        sortDate: "2027-01-06",
+        feedbackDate: "03/02/2027",
+        xp: 100,
+        acorns: 35
+      },
+      {
+        id: "comm-sum",
+        moduleCode: "LAW2241",
+        type: "Summative",
+        requirement: "Compulsory",
+        component: "20% summative essay (1500 words)",
+        targetWords: 1500,
+        titleRelease: "19/02/2027",
+        submissionDate: "06/04/2027",
+        sortDate: "2027-04-06",
+        feedbackDate: "After BOE",
+        xp: 260,
+        acorns: 100
+      },
+      {
+        id: "comm-exam",
+        moduleCode: "LAW2241",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "80% written examination (2 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-20",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      },
+
+      // LAW2221 - Criminal Law
+      {
+        id: "crim-form",
+        moduleCode: "LAW2221",
+        type: "Formative",
+        requirement: "Not specified",
+        component: "1500 word essay",
+        targetWords: 1500,
+        titleRelease: "n/a",
+        submissionDate: "08/01/2027",
+        sortDate: "2027-01-08",
+        feedbackDate: "05/02/2027",
+        xp: 100,
+        acorns: 35
+      },
+      {
+        id: "crim-exam",
+        moduleCode: "LAW2221",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "100% written examination (3 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-22",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      },
+
+      // LAW2211 - Trusts Law
+      {
+        id: "trust-form-1",
+        moduleCode: "LAW2211",
+        type: "Formative",
+        requirement: "Compulsory",
+        component: "1500 word essay",
+        targetWords: 1500,
+        titleRelease: "n/a",
+        submissionDate: "01/02/2027",
+        sortDate: "2027-02-01",
+        feedbackDate: "01/03/2027",
+        xp: 110,
+        acorns: 40
+      },
+      {
+        id: "trust-form-2",
+        moduleCode: "LAW2211",
+        type: "Formative",
+        requirement: "Optional",
+        component: "Assignment (no word length stated)",
+        targetWords: 1000,
+        titleRelease: "n/a",
+        submissionDate: "19/03/2027",
+        sortDate: "2027-03-19",
+        feedbackDate: "16/04/2027",
+        xp: 85,
+        acorns: 30
+      },
+      {
+        id: "trust-exam",
+        moduleCode: "LAW2211",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "100% written examination (3 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-24",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      },
+
+      // LAW2321 - Financial Law
+      {
+        id: "fin-form",
+        moduleCode: "LAW2321",
+        type: "Formative",
+        requirement: "Optional",
+        component: "1500 word essay",
+        targetWords: 1500,
+        titleRelease: "n/a",
+        submissionDate: "08/02/2027",
+        sortDate: "2027-02-08",
+        feedbackDate: "15/03/2027",
+        xp: 100,
+        acorns: 35
+      },
+      {
+        id: "fin-exam",
+        moduleCode: "LAW2321",
+        type: "Exam",
+        requirement: "Compulsory",
+        component: "100% online examination (2 hours)",
+        targetWords: 0,
+        titleRelease: "n/a",
+        submissionDate: "n/a (exam)",
+        sortDate: "2027-05-26",
+        feedbackDate: "n/a (exam)",
+        xp: 500,
+        acorns: 200
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & PERSISTENCE
+    // =========================================================================
+    const SAVE_KEY = "lexington_vale_v2";
+
+    let state = {
+      villageTitle: "Lexington Vale",
+      mayorName: "Bheenee",
+      bonusXp: 0,
+      bonusAcorns: 120,
+      starlight: 45,
+      warmth: 85,
+      streak: 1,
+      twilight: false,
+      choreProgress: {} // { [id]: { stage: 'Seedling' | 'Sprouting' | 'In Bloom', words: 0 } }
+    };
+
+    let selectedDistrict = "ALL";
+    let spotlightCode = "LAW2081";
+    let selectedType = "ALL";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn("Storage unavailable:", e);
+      }
+      CHORES.forEach(c => {
+        if (!state.choreProgress[c.id]) {
+          state.choreProgress[c.id] = { stage: "Seedling", words: 0 };
+        }
+      });
+
+      document.getElementById("villageTitle").textContent = state.villageTitle;
+      document.getElementById("mayorName").textContent = state.mayorName;
+      if (state.twilight) {
+        document.body.classList.add("twilight-mode");
+        document.getElementById("twilightIcon").textContent = "☀️";
+        document.getElementById("twilightLabel").textContent = "Morning Sun";
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function saveCustomText() {
+      state.villageTitle = document.getElementById("villageTitle").textContent.trim() || "Lexington Vale";
+      state.mayorName = document.getElementById("mayorName").textContent.trim() || "Bheenee";
+      saveState();
+      showToast("🏡 Town charter updated!");
+    }
+
+    function toggleTwilight() {
+      state.twilight = !state.twilight;
+      document.body.classList.toggle("twilight-mode", state.twilight);
+      document.getElementById("twilightIcon").textContent = state.twilight ? "☀️" : "🏮";
+      document.getElementById("twilightLabel").textContent = state.twilight ? "Morning Sun" : "Lantern Dusk";
+      saveState();
+      setChatter(state.twilight
+        ? "Pip the Fox: \"The village lanterns look magical at dusk!\""
+        : "Barnaby Owl: \"Golden morning sun over Lexington Vale!\"");
+    }
+
+    function resetVillage() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      state = {
+        villageTitle: "Lexington Vale",
+        mayorName: "Bheenee",
+        bonusXp: 0,
+        bonusAcorns: 120,
+        starlight: 45,
+        warmth: 85,
+        streak: 1,
+        twilight: state.twilight,
+        choreProgress: {}
+      };
+      CHORES.forEach(c => {
+        state.choreProgress[c.id] = { stage: "Seedling", words: 0 };
+      });
+      saveState();
+      renderAll();
+      showToast("🌱 Lexington Vale reset to fresh spring seedlings!");
+    }
+
+    // =========================================================================
+    // 4. VILLAGE PROSPERITY & COZY CARE ACTIONS
+    // =========================================================================
+    function getTownStats() {
+      let xp = state.bonusXp;
+      let acorns = state.bonusAcorns;
+      let bloomCount = 0;
+      let sproutCount = 0;
+
+      CHORES.forEach(c => {
+        const prog = state.choreProgress[c.id];
+        if (prog.stage === "In Bloom") {
+          bloomCount++;
+          xp += c.xp;
+          acorns += c.acorns;
+        } else if (prog.stage === "Sprouting") {
+          sproutCount++;
+          xp += Math.round(c.xp * 0.35);
+          acorns += 10;
+        }
+      });
+
+      const level = Math.floor(xp / 350) + 1;
+      const xpInLevel = xp % 350;
+      const townTitles = [
+        "Sleepy Meadow Hamlet",
+        "Sprouting Cobble Village",
+        "Lantern-Lit Market Town",
+        "Flourishing Guild Borough",
+        "Starlight Chancery Haven",
+        "Grand Royal Sanctuary"
+      ];
+      const townTitle = townTitles[Math.min(level - 1, townTitles.length - 1)];
+
+      return { xp, acorns, bloomCount, sproutCount, level, xpInLevel, townTitle };
+    }
+
+    function getDistrictTier(code) {
+      const items = CHORES.filter(c => c.moduleCode === code);
+      const bloomed = items.filter(c => state.choreProgress[c.id].stage === "In Bloom").length;
+      const sprouting = items.filter(c => state.choreProgress[c.id].stage === "Sprouting").length;
+      if (bloomed === items.length) return { tier: 3, label: "Grand Landmark", bloomed, total: items.length };
+      if (bloomed > 0 || sprouting > 0) return { tier: 2, label: "Blooming Guildhall", bloomed, total: items.length };
+      return { tier: 1, label: "Sleepy Cottage", bloomed, total: items.length };
+    }
+
+    function doCareAction(action) {
+      if (action === "tea") {
+        state.warmth = Math.min(100, state.warmth + 5);
+        state.bonusXp += 15;
+        setChatter("Pip the Fox: \"Mmm, chamomile & honey! Hearth warmth is glowing!\"");
+        showToast("🍵 Brewed Chamomile Tea! (+5% Warmth, +15 XP)");
+      } else if (action === "sweep") {
+        state.bonusAcorns += 10;
+        state.bonusXp += 15;
+        setChatter("Bramble Badger: \"Not a single autumn leaf left on the cobblestones!\"");
+        showToast("🧹 Swept Cobblestones! (+10 Acorns, +15 XP)");
+      } else if (action === "lanterns") {
+        state.starlight += 5;
+        state.bonusXp += 20;
+        setChatter("Barnaby Owl: \"Willow Creek lanterns are twinkling like stars!\"");
+        showToast("🏮 Lit Village Lanterns! (+5 Starlight, +20 XP)");
+      } else if (action === "festival") {
+        state.bonusXp += 30;
+        state.warmth = Math.min(100, state.warmth + 8);
+        scatterPetals();
+        setChatter("Whole Village: \"Hooray for Mayor " + state.mayorName + "! Study Festival!\"");
+        showToast("🎪 Hosted Cozy Study Festival! (+30 XP & Flower Petals!)");
+      }
+      saveState();
+      renderStats();
+    }
+
+    function tendBuilding(code) {
+      const dist = DISTRICTS.find(d => d.code === code);
+      state.bonusXp += 20;
+      state.starlight += 3;
+      scatterPetals();
+      setChatter(`Pip the Fox: "You watered the flowerboxes at ${dist.buildingName}! (+20 XP)"`);
+      showToast(`🌷 Tended ${dist.buildingName}! (+20 XP, +3 Starlight)`);
+      saveState();
+      renderStats();
+    }
+
+    function setChatter(text) {
+      document.getElementById("chatterText").textContent = text;
+    }
+
+    // =========================================================================
+    // 5. RENDERERS (MAP, SPOTLIGHT, STATS, DISTRICTS, CHORES)
+    // =========================================================================
+    function renderInteractiveMap() {
+      DISTRICTS.forEach(dist => {
+        const info = getDistrictTier(dist.code);
+        const isSelected = spotlightCode === dist.code;
+
+        const ring = document.getElementById(`ring-${dist.code}`);
+        if (ring) ring.setAttribute("opacity", isSelected ? "1" : "0");
+
+        const banner = document.getElementById(`banner-${dist.code}`);
+        if (banner) banner.setAttribute("opacity", info.tier === 3 ? "1" : "0");
+
+        const smoke = document.getElementById(`smoke-${dist.code}`);
+        if (smoke) smoke.setAttribute("opacity", info.tier >= 2 ? "0.8" : "0");
+
+        const flowers = document.getElementById(`flowers-${dist.code}`);
+        if (flowers) flowers.setAttribute("opacity", info.tier >= 2 ? "1" : "0");
+
+        const glowColor = info.tier >= 2 ? "#FDE047" : "#FED7AA";
+        const w1 = document.getElementById(`win1-${dist.code}`);
+        const w2 = document.getElementById(`win2-${dist.code}`);
+        if (w1) w1.setAttribute("fill", glowColor);
+        if (w2) w2.setAttribute("fill", glowColor);
+
+        const shortLabel =
+          dist.code === "LAW2081" ? "EU Market" :
+          dist.code === "LAW2241" ? "Commercial" :
+          dist.subject;
+
+        const labelEl = document.getElementById(`label-${dist.code}`);
+        if (labelEl) {
+          labelEl.textContent = `${dist.emoji} ${shortLabel} (${info.bloomed}/${info.total})`;
+        }
+      });
+
+      renderSpotlight();
+    }
+
+    function renderSpotlight() {
+      const dist = DISTRICTS.find(d => d.code === spotlightCode) || DISTRICTS[0];
+      const info = getDistrictTier(dist.code);
+      const box = document.getElementById("buildingSpotlight");
+      if (!box) return;
+
+      box.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl ${dist.tagBg} border-2 border-[#3B332B] flex items-center justify-center text-2xl shrink-0">
+            ${dist.emoji}
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-storybook font-bold text-base sm:text-lg">${dist.buildingName}</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${dist.tagBg} text-[#3B332B] border border-[#3B332B]">
+                ${dist.code} • ${dist.subject}
+              </span>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#FEF3C7] text-[#3B332B] border border-[#3B332B]">
+                Tier ${info.tier}: ${info.label}
+              </span>
+            </div>
+            <p class="text-xs text-[var(--ink-muted)] mt-0.5">
+              Convenor: <strong>${dist.convenor}</strong> • ${dist.lore} (${info.bloomed}/${info.total} tasks in bloom)
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="tendBuilding('${dist.code}')" class="story-btn px-3 py-1.5 bg-[#DCFCE7] text-[#3B332B] text-xs font-bold">
+            🌷 Water Flowerboxes (+20 XP)
+          </button>
+          <button onclick="selectDistrict('${selectedDistrict === dist.code ? "ALL" : dist.code}')" class="story-btn px-3 py-1.5 bg-[#E8B04B] text-[#3B332B] text-xs font-bold">
+            ${selectedDistrict === dist.code ? "Show All Districts" : "Filter Chores ↓"}
+          </button>
+        </div>
+      `;
+    }
+
+    function selectBuildingFromMap(code) {
+      if (!code) return;
+      spotlightCode = code;
+      selectedDistrict = code;
+      renderInteractiveMap();
+      renderDistrictCards();
+      renderChores();
+      const dist = DISTRICTS.find(d => d.code === code);
+      if (dist) {
+        setChatter(`Visiting ${dist.buildingName} (${dist.code} — Convenor: ${dist.convenor})`);
+        const spot = document.getElementById("buildingSpotlight");
+        if (spot) spot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    // Alias so both function names work reliably
+    function onMapBuildingClick(code) {
+      selectBuildingFromMap(code);
+    }
+
+    function selectDistrict(code) {
+      selectedDistrict = code;
+      if (code !== "ALL") spotlightCode = code;
+      const showAllBtn = document.getElementById("showAllDistrictsBtn");
+      if (showAllBtn) {
+        showAllBtn.classList.toggle("hidden", code === "ALL");
+      }
+      renderInteractiveMap();
+      renderDistrictCards();
+      renderChores();
+    }
+
+    function renderStats() {
+      const s = getTownStats();
+      document.getElementById("townRankBadge").textContent = `TOWN LV. ${s.level}`;
+      document.getElementById("townTitleDisplay").textContent = s.townTitle;
+      document.getElementById("acornCount").textContent = s.acorns;
+      document.getElementById("starlightCount").textContent = state.starlight;
+
+      document.getElementById("xpVal").textContent = s.xpInLevel;
+      document.getElementById("xpFill").style.width = `${Math.max(8, Math.round((s.xpInLevel / 350) * 100))}%`;
+
+      document.getElementById("warmthText").textContent = `${state.warmth}%`;
+      document.getElementById("warmthFill").style.width = `${state.warmth}%`;
+
+      document.getElementById("bloomText").textContent = `${s.bloomCount} / ${CHORES.length}`;
+      document.getElementById("bloomFill").style.width = `${Math.round((s.bloomCount / CHORES.length) * 100)}%`;
+
+      document.getElementById("streakVal").textContent = state.streak;
+      document.getElementById("streakFill").style.width = `${Math.min(100, state.streak * 20)}%`;
+    }
+
+    function renderDeadlines() {
+      const upcoming = CHORES
+        .filter(c => state.choreProgress[c.id].stage !== "In Bloom")
+        .sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+
+      const nextBox = document.getElementById("nextDeadlineBox");
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        const dist = DISTRICTS.find(d => d.code === next.moduleCode);
+        nextBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">⚡ Next Owl Post Delivery</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#D97A54] text-white text-[11px] font-bold border border-[#3B332B]">
+              Due: ${next.submissionDate}
+            </span>
+          </div>
+          <div class="font-storybook font-bold text-base mt-1">${dist.emoji} ${dist.code} — ${dist.subject}</div>
+          <div class="text-xs mt-0.5">${next.component} (${next.type} • ${next.requirement})</div>
+        `;
+      } else {
+        nextBox.innerHTML = `
+          <div class="font-storybook font-bold text-base text-[#15803D]">🌸 Every single task in Lexington Vale is in full bloom!</div>
+          <div class="text-xs mt-0.5">Mayor ${state.mayorName}, your 2026/27 village has reached Royal Sanctuary status!</div>
+        `;
+      }
+
+      const almanac = document.getElementById("almanacList");
+      const datedChores = [...CHORES].sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+      almanac.innerHTML = datedChores.map(c => {
+        const dist = DISTRICTS.find(d => d.code === c.moduleCode);
+        const done = state.choreProgress[c.id].stage === "In Bloom";
+        const titleRel = c.titleRelease !== "n/a" ? ` • Title: ${c.titleRelease}` : "";
+        return `
+          <div onclick="selectDistrict('${c.moduleCode}')" class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-[#3B332B]/25 bg-[var(--bg-wood)]/60 hover:bg-[#FEF3C7] transition flex items-center justify-between gap-2 text-xs">
+            <span class="truncate ${done ? "line-through opacity-60" : "font-medium"}">
+              ${done ? "✅" : dist.emoji} <strong>${c.moduleCode}</strong> ${c.type}${titleRel}
+            </span>
+            <span class="font-bold shrink-0 text-[#B45309]">${c.submissionDate}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDistrictCards() {
+      const grid = document.getElementById("districtsGrid");
+      const showAllBtn = document.getElementById("showAllDistrictsBtn");
+      if (showAllBtn) showAllBtn.classList.toggle("hidden", selectedDistrict === "ALL");
+
+      grid.innerHTML = DISTRICTS.map(dist => {
+        const info = getDistrictTier(dist.code);
+        const isSelected = selectedDistrict === dist.code;
+        const pct = Math.round((info.bloomed / info.total) * 100);
+
+        return `
+          <div onclick="selectDistrict('${isSelected ? "ALL" : dist.code}')"
+               class="story-card p-4 cursor-pointer flex flex-col justify-between ${isSelected ? "ring-4 ring-[#E8B04B]" : ""}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${dist.tagBg} text-[#3B332B] border border-[#3B332B]">
+                    ${dist.code} • ${dist.subject}
+                  </span>
+                  <h3 class="font-storybook font-bold text-lg mt-1.5 leading-snug">${dist.buildingName}</h3>
+                  <p class="text-xs text-[var(--ink-muted)]">Convenor: <strong>${dist.convenor}</strong></p>
+                </div>
+                <div class="w-20 h-16 shrink-0">
+                  ${getBuildingSVG(dist.code, info.tier)}
+                </div>
+              </div>
+
+              <div class="mt-3 text-xs text-[var(--ink-muted)]">${dist.splitNote}</div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-dashed border-[var(--ink-slate)]/30">
+              <div class="flex justify-between items-center text-xs font-bold mb-1">
+                <span>Tier ${info.tier}: ${info.label}</span>
+                <span>${info.bloomed}/${info.total} Bloomed</span>
+              </div>
+              <div class="cozy-meter-track h-3">
+                <div class="cozy-meter-fill" style="width: ${pct}%; background-color: ${dist.accent};"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setTypeFilter(type) {
+      selectedType = type;
+      document.querySelectorAll(".type-pill").forEach(btn => {
+        const active = btn.getAttribute("data-type") === type;
+        btn.classList.toggle("bg-[#E8B04B]", active);
+        btn.classList.toggle("text-[#3B332B]", active);
+        btn.classList.toggle("bg-[var(--bg-wood)]", !active);
+      });
+      renderChores();
+    }
+
+    function cycleChoreStage(id) {
+      const stages = ["Seedling", "Sprouting", "In Bloom"];
+      const curr = state.choreProgress[id].stage;
+      const next = stages[(stages.indexOf(curr) + 1) % stages.length];
+      state.choreProgress[id].stage = next;
+
+      const chore = CHORES.find(c => c.id === id);
+      if (next === "In Bloom") {
+        if (chore && chore.targetWords > 0) {
+          state.choreProgress[id].words = chore.targetWords;
+        }
+        scatterPetals();
+        setChatter(`Pip the Fox: "Hooray! ${chore.moduleCode} ${chore.type} is now In Bloom! (+${chore.xp} XP)"`);
+        showToast(`🌸 ${chore.moduleCode} ${chore.type} bloomed! (+${chore.xp} XP, +${chore.acorns} Acorns)`);
+      } else if (next === "Sprouting") {
+        showToast(`🌱 ${chore.moduleCode} ${chore.type} is now Sprouting!`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function updateWordCount(id, val) {
+      const words = parseInt(val, 10) || 0;
+      const chore = CHORES.find(c => c.id === id);
+      state.choreProgress[id].words = words;
+
+      if (chore && chore.targetWords > 0) {
+        if (words >= chore.targetWords && state.choreProgress[id].stage !== "In Bloom") {
+          state.choreProgress[id].stage = "In Bloom";
+          scatterPetals();
+          showToast(`🌸 Word target reached! ${chore.moduleCode} is In Bloom!`);
+        } else if (words > 0 && words < chore.targetWords && state.choreProgress[id].stage === "Seedling") {
+          state.choreProgress[id].stage = "Sprouting";
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function renderChores() {
+      const container = document.getElementById("choresContainer");
+      const query = (document.getElementById("choreSearch").value || "").toLowerCase().trim();
+      const sortBy = document.getElementById("choreSort").value;
+
+      let filtered = CHORES.filter(c => {
+        const dist = DISTRICTS.find(d => d.code === c.moduleCode);
+        if (selectedDistrict !== "ALL" && c.moduleCode !== selectedDistrict) return false;
+        if (selectedType === "Compulsory" && c.requirement !== "Compulsory") return false;
+        if (selectedType !== "ALL" && selectedType !== "Compulsory" && c.type !== selectedType) return false;
+
+        if (query) {
+          const hay = `${c.moduleCode} ${dist.subject} ${dist.convenor} ${dist.buildingName} ${c.component} ${c.type}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === "date") {
+        filtered.sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+      } else if (sortBy === "module") {
+        filtered.sort((a, b) => a.moduleCode.localeCompare(b.moduleCode));
+      } else if (sortBy === "bloom") {
+        const order = { "Seedling": 0, "Sprouting": 1, "In Bloom": 2 };
+        filtered.sort((a, b) => order[state.choreProgress[a.id].stage] - order[state.choreProgress[b.id].stage]);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="story-pill p-6 text-center text-sm text-[var(--ink-muted)]">
+            🍃 No matching village chores found. Try clearing your search or selecting "View Entire Village".
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const dist = DISTRICTS.find(d => d.code === c.moduleCode);
+        const prog = state.choreProgress[c.id];
+        const stageBadge =
+          prog.stage === "In Bloom"
+            ? { icon: "🌸", bg: "bg-[#DCFCE7] text-[#166534]" }
+            : prog.stage === "Sprouting"
+              ? { icon: "🌱", bg: "bg-[#FEF3C7] text-[#92400E]" }
+              : { icon: "🌰", bg: "bg-[#F2E6D2] text-[#3B332B]" };
+
+        const sliderHtml = c.targetWords > 0 ? `
+          <div class="mt-2.5 pt-2 border-t border-dashed border-[var(--ink-slate)]/25 flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-xs font-bold shrink-0">✍️ Draft Progress: ${prog.words} / ${c.targetWords} words</span>
+            <input type="range" min="0" max="${c.targetWords}" step="50" value="${prog.words}"
+                   onchange="updateWordCount('${c.id}', this.value)"
+                   class="flex-1">
+          </div>
+        ` : "";
+
+        return `
+          <div class="story-pill p-3.5 sm:p-4 ${prog.stage === "In Bloom" ? "opacity-85" : ""}">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${dist.tagBg} text-[#3B332B] border border-[#3B332B]">
+                    ${dist.emoji} ${c.moduleCode} • ${dist.subject}
+                  </span>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#FFFDF8] text-[#3B332B] border border-[#3B332B]">
+                    ${c.type}
+                  </span>
+                  <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${c.requirement === "Compulsory" ? "bg-[#FFE4E6] text-[#9F1239]" : "bg-[#E0E7FF] text-[#3730A3]"} border border-[#3B332B]">
+                    ${c.requirement}
+                  </span>
+                  <span class="text-xs text-[var(--ink-muted)]">• ${dist.convenor}</span>
+                </div>
+
+                <div class="font-storybook font-bold text-base sm:text-lg ${prog.stage === "In Bloom" ? "line-through" : ""}">
+                  ${c.component}
+                </div>
+
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">
+                  <span>📅 <strong>Submit:</strong> ${c.submissionDate}</span>
+                  ${c.titleRelease !== "n/a" ? `<span>📜 <strong>Title Release:</strong> ${c.titleRelease}</span>` : ""}
+                  <span>🦉 <strong>Feedback:</strong> ${c.feedbackDate}</span>
+                  <span>✨ <strong>Reward:</strong> +${c.xp} XP, +${c.acorns} 🌰</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="cycleChoreStage('${c.id}')"
+                        class="story-btn px-3.5 py-2 text-xs font-bold ${stageBadge.bg} flex items-center gap-1.5">
+                  <span>${stageBadge.icon}</span>
+                  <span>${prog.stage}</span>
+                </button>
+              </div>
+            </div>
+            ${sliderHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Mini 25-Minute Study Timer
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Go";
+      } else {
+        btn.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 25 * 60;
+            btn.textContent = "Go";
+            state.bonusXp += 50;
+            state.bonusAcorns += 20;
+            saveState();
+            renderStats();
+            scatterPetals();
+            showToast("⏳ 25-min study session complete! (+50 XP, +20 Acorns)");
+          }
+          const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+          const secs = String(timerSeconds % 60).padStart(2, "0");
+          document.getElementById("timerText").textContent = `${mins}:${secs}`;
+        }, 1000);
+      }
+    }
+
+    function renderAll() {
+      renderInteractiveMap();
+      renderStats();
+      renderDeadlines();
+      renderDistrictCards();
+      renderChores();
+    }
+
+    function showToast(msg) {
+      const area = document.getElementById("toastArea");
+      const toast = document.createElement("div");
+      toast.className = "story-card px-4 py-3 text-xs sm:text-sm font-bold bg-[#FEF3C7] text-[#3B332B]";
+      toast.textContent = msg;
+      area.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function scatterPetals() {
+      const items = ["🌸", "🌷", "✨", "🍃", "🌼"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-petal";
+        el.textContent = items[i % items.length];
+        el.style.left = `${Math.random() * 96}vw`;
+        el.style.top = `-20px`;
+        document.body.appendChild(el);
+
+        const drift = (Math.random() - 0.5) * 160;
+        const dur = 1400 + Math.random() * 1100;
+        el.animate([
+          { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${drift}px, 95vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+        ], { duration: dur, easing: "ease-out" });
+
+        setTimeout(() => el.remove(), dur);
+      }
+    }
+
+    function copyNotionVillageTemplate() {
+      const s = getTownStats();
+      const md = `# 🏡 Lexington Vale — Cozy Law Village & Study Almanac (2026/27)
+
+> 🦊 **Town Status:** Lv. ${s.level} *${s.townTitle}* | 🌻 **XP:** ${s.xp} | 🌰 **Acorns:** ${s.acorns} | ✨ **Starlight:** ${s.starlight}
+
+---
+
+## 🏘️ The 6 Village Districts (Modules & Convenors)
+- 🏡 **Greenacre Manor & Orchard** — \`LAW2011\` Land Law (*Greg Allan*)
+- ⛵ **The Continental Harbor & Lighthouse** — \`LAW2081\` EU Internal Market (*Barend van Leeuwen*)
+- 🏮 **Willow Creek Lantern Treasury** — \`LAW2211\` Trusts Law (*Johanna Jacques*)
+- 🕯️ **The Briarwood Watchtower** — \`LAW2221\` Criminal Law (*Demet Caltekin*)
+- 🎪 **Starlight Bazaar & Tea Market** — \`LAW2241\` Commercial Law (*Rachel Avery*)
+- 🦉 **The Golden Acorn Mint & Post** — \`LAW2321\` Financial Law (*Clara Martins-Pereira*)
+
+---
+
+## 📜 Village Chores & Coursework Database (2026/27)
+> 💡 *Tip: Turn this table into a Notion Database and add a Formula property:* \`slice("🌸🌸🌸🌸🌸🌸🌸🌸🌸🌸", 0, round(prop("Words Written") / prop("Target Words") * 10))\`
+
+| Done | District & Module | Type | Req. | Assessment Component | Title Release | Submission Date | Feedback Date |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+${CHORES.map(c => {
+  const dist = DISTRICTS.find(d => d.code === c.moduleCode);
+  const done = state.choreProgress[c.id].stage === "In Bloom" ? "[x]" : "[ ]";
+  return `| ${done} | ${dist.emoji} ${c.moduleCode} (${dist.subject}) | ${c.type} | ${c.requirement} | ${c.component} | ${c.titleRelease} | **${c.submissionDate}** | ${c.feedbackDate} |`;
+}).join("\n")}
+`;
+
+      const ta = document.createElement("textarea");
+      ta.value = md;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      scatterPetals();
+      showToast("📋 Cozy Notion Village Template copied! Paste it straight into your Notion page.");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      const mapSvg = document.getElementById("villageMapSvg");
+      if (mapSvg) {
+        mapSvg.addEventListener("click", (e) => {
+          const node = e.target.closest(".building-node");
+          if (node) {
+            const code = node.getAttribute("data-code");
+            if (code) onMapBuildingClick(code);
+          }
+        });
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>
